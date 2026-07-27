@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Blue Rose Auto — Share your experience</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --steel: #15171b;
+    --steel-deep: #000000;
+    --steel-tint: #e7f5fb;
+    --steel-line: #ccd3d8;
+    --blue: #29abe2;
+    --blue-deep: #1c86b6;
+    --rose: #e6127e;
+    --rose-deep: #b80e63;
+    --page: #f5f6f8;
+    --ink: #1b2230;
+    --muted: #5b6472;
+    --line: #e2e5ea;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: "Inter", system-ui, sans-serif;
+    background: var(--page);
+    color: var(--ink);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+  .topbar {
+    background: var(--steel);
+    color: #fff;
+    text-align: center;
+    font-size: 13px;
+    letter-spacing: 0.02em;
+    padding: 8px 16px;
+  }
+  header { background: #fff; border-bottom: 3px solid var(--rose); padding: 10px 20px; display: flex; justify-content: center; align-items: center; gap: 12px; }
+  header img.logo { height: 58px; width: auto; display: block; }
+  header .word {
+    font-family: "Barlow Condensed", sans-serif;
+    font-weight: 700;
+    font-size: 24px;
+    letter-spacing: 0.03em;
+    color: var(--steel);
+    text-transform: uppercase;
+  }
+  header .word span { color: var(--rose); }
+
+  main {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 28px 16px 60px;
+    min-height: calc(100vh - 130px);
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Progress bar */
+  .progress { margin-bottom: 22px; }
+  .progress-track { height: 6px; background: var(--line); border-radius: 999px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--blue); border-radius: 999px; transition: width 0.3s ease; width: 0%; }
+  .progress-label { font-size: 12px; color: var(--muted); margin-top: 8px; text-align: right; font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase; }
+
+  .card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 28px 24px;
+    box-shadow: 0 1px 2px rgba(20, 33, 61, 0.05);
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .step { display: none; flex-direction: column; flex: 1; animation: fadeIn 0.25s ease; }
+  .step.active { display: flex; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Intro step */
+  .trust-badge {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+  .trust-score { font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 30px; color: var(--steel); }
+  .trust-stars { color: var(--rose); font-size: 16px; letter-spacing: 1px; }
+  .trust-label { font-size: 13px; color: var(--muted); }
+  h1.intro-title {
+    font-family: "Barlow Condensed", sans-serif;
+    font-weight: 700;
+    font-size: clamp(26px, 6vw, 32px);
+    color: var(--steel);
+    line-height: 1.2;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .intro-sub { color: var(--muted); font-size: 15px; margin-bottom: 26px; }
+  .intro-list { display: flex; flex-direction: column; gap: 14px; margin-bottom: 28px; }
+  .intro-item { display: flex; gap: 12px; align-items: flex-start; }
+  .intro-num {
+    flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%;
+    background: var(--steel-tint); color: var(--steel);
+    font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 13px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .intro-item p { font-size: 14px; color: var(--ink); }
+
+  /* Step headers */
+  .step-eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--blue); margin-bottom: 8px; }
+  .step-h {
+    font-family: "Barlow Condensed", sans-serif;
+    font-weight: 700;
+    font-size: clamp(22px, 5vw, 27px);
+    color: var(--steel);
+    line-height: 1.25;
+    margin-bottom: 4px;
+  }
+  .step-sub { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+  .section-label { font-size: 14px; font-weight: 600; color: var(--steel); margin: 22px 0 10px; }
+  .section-label:first-of-type { margin-top: 0; }
+  .req { color: var(--rose); }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    font-size: 14px;
+    padding: 9px 16px;
+    border-radius: 999px;
+    border: 1px solid var(--steel-line);
+    background: #fff;
+    color: var(--ink);
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+    user-select: none;
+  }
+  .chip:hover { border-color: var(--steel); }
+  .chip[aria-pressed="true"] { background: var(--steel); border-color: var(--steel); color: #fff; }
+
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 480px) { .row { grid-template-columns: 1fr; } }
+  input[type="text"], select, textarea {
+    width: 100%;
+    font: inherit;
+    font-size: 15px;
+    padding: 12px 14px;
+    border: 1px solid var(--steel-line);
+    border-radius: var(--radius);
+    background: #fff;
+    color: var(--ink);
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px var(--steel-tint);
+  }
+  textarea { resize: vertical; min-height: 64px; }
+
+  .field-error { color: var(--rose-deep); font-size: 12px; margin-top: 6px; display: none; }
+
+  /* Nav row (Back / Next) */
+  .step-body { flex: 1; }
+  .nav-row { display: flex; gap: 10px; margin-top: 26px; }
+  .btn { font: inherit; font-weight: 600; border: none; border-radius: 999px; cursor: pointer; transition: background 0.15s, transform 0.05s; }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary { background: var(--blue); color: #fff; font-size: 15px; padding: 13px 22px; flex: 1; }
+  .btn-primary:hover { background: var(--blue-deep); }
+  .btn-primary:disabled { opacity: 0.6; cursor: wait; }
+  .btn-back { background: #fff; border: 1px solid var(--steel-line); color: var(--steel); font-size: 15px; padding: 13px 18px; }
+  .btn-back:hover { border-color: var(--steel); }
+  .btn-ghost { background: #fff; border: 1px solid var(--steel-line); color: var(--steel); font-size: 13px; font-weight: 500; padding: 7px 14px; }
+  .btn-ghost:hover { border-color: var(--steel); }
+
+  /* Result step */
+  .result-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; flex-wrap: wrap; }
+  .result-label { font-size: 13px; font-weight: 600; color: var(--muted); letter-spacing: 0.04em; text-transform: uppercase; }
+  .stars { color: var(--rose); font-size: 22px; letter-spacing: 3px; margin-bottom: 12px; }
+  #reviewText { font-size: 16px; line-height: 1.75; color: var(--ink); margin-bottom: 6px; }
+  .btn-google {
+    display: block; width: 100%; margin-top: 20px; background: var(--rose); color: #fff;
+    text-align: center; text-decoration: none; font-weight: 600; font-size: 15px; padding: 14px; border-radius: 999px;
+  }
+  .btn-google:hover { background: var(--rose-deep); }
+  .back-link { text-align: center; font-size: 13px; color: var(--muted); margin-top: 16px; }
+  .back-link a { color: var(--steel); font-weight: 600; text-decoration: none; cursor: pointer; }
+  .back-link a:hover { text-decoration: underline; }
+
+  .spinner-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; gap: 14px; padding: 40px 0; }
+  .spinner { width: 34px; height: 34px; border: 3px solid var(--steel-line); border-top-color: var(--blue); border-radius: 50%; animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .spinner-text { font-size: 14px; color: var(--muted); }
+
+  .error-banner { color: var(--rose-deep); font-size: 14px; margin-top: 14px; display: none; text-align: center; }
+
+  footer { text-align: center; font-size: 13px; color: var(--muted); padding: 20px 16px 30px; }
+</style>
+</head>
+<body>
+<div class="topbar">Blue Rose Auto · Care &amp; Repair · Springfield &amp; Eugene, OR · (541) 641-8877</div>
+<header>
+  <img class="logo" src="logo.webp" alt="Blue Rose Auto"
+       onerror="this.style.display='none'; document.getElementById('logoText').style.display='inline';" />
+  <span class="word" id="logoText" style="display:none;">Blue <span>Rose</span> Auto</span>
+</header>
+
+<main>
+  <div class="progress" id="progressWrap" style="display:none;">
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <p class="progress-label" id="progressLabel">Step 1 of 4</p>
+  </div>
+
+  <div class="card">
+
+    <!-- Step 0: Intro -->
+    <section class="step active" data-step="0">
+      <div class="trust-badge">
+        <span class="trust-score">4.9</span>
+        <span class="trust-stars">★★★★★</span>
+        <span class="trust-label">from 883 Google reviews</span>
+      </div>
+      <h1 class="intro-title">How did we take care of your vehicle?</h1>
+      <p class="intro-sub">Answer a few quick taps — it takes about 30 seconds and we'll write your review for you.</p>
+      <div class="intro-list">
+        <div class="intro-item"><span class="intro-num">1</span><p>Tap what applies to your visit</p></div>
+        <div class="intro-item"><span class="intro-num">2</span><p>We write a natural review in seconds</p></div>
+        <div class="intro-item"><span class="intro-num">3</span><p>Post it to Google in one tap</p></div>
+      </div>
+      <button class="btn btn-primary" id="startBtn" style="width:100%;">Get started →</button>
+      <p class="back-link" style="margin-top:18px;">Not happy with your visit? Call us directly at <a href="tel:+15416418877" style="text-decoration:underline;">(541) 641-8877</a> so we can make it right.</p>
+    </section>
+
+    <!-- Step 1: Services -->
+    <section class="step" data-step="1">
+      <p class="step-eyebrow">Step 1 of 4</p>
+      <h2 class="step-h">What did we do for your vehicle?</h2>
+      <p class="step-sub">Select all that apply</p>
+      <div class="step-body">
+        <div class="chips" id="projects">
+          <button class="chip" aria-pressed="false">Auto body &amp; collision repair</button>
+          <button class="chip" aria-pressed="false">Engine diagnostics &amp; repair</button>
+          <button class="chip" aria-pressed="false">Suspension, drivetrain &amp; steering repair</button>
+          <button class="chip" aria-pressed="false">Wheel alignment &amp; brake repair</button>
+          <button class="chip" aria-pressed="false">Interior detailing</button>
+          <button class="chip" aria-pressed="false">Exterior detailing</button>
+          <button class="chip" aria-pressed="false">Engine bay cleaning</button>
+          <button class="chip" aria-pressed="false">Paint correction &amp; polishing</button>
+          <button class="chip" aria-pressed="false">Ceramic coating</button>
+          <button class="chip" aria-pressed="false">Paint protection film (PPF)</button>
+          <button class="chip" aria-pressed="false">Window tinting</button>
+          <button class="chip" aria-pressed="false">Custom paint or wrap</button>
+          <button class="chip" aria-pressed="false">Boat / RV service</button>
+        </div>
+      </div>
+      <div class="nav-row">
+        <button class="btn btn-back" data-back>← Back</button>
+        <button class="btn btn-primary" data-next>Next →</button>
+      </div>
+    </section>
+
+    <!-- Step 2: What stood out + overall experience -->
+    <section class="step" data-step="2">
+      <p class="step-eyebrow">Step 2 of 4</p>
+      <h2 class="step-h">How was your experience?</h2>
+      <p class="step-sub">Select all that apply</p>
+      <div class="step-body">
+        <p class="section-label">What stood out most?</p>
+        <div class="chips" id="stoodOut">
+          <button class="chip" aria-pressed="false">Excellent workmanship</button>
+          <button class="chip" aria-pressed="false">Clear communication</button>
+          <button class="chip" aria-pressed="false">Finished on time</button>
+          <button class="chip" aria-pressed="false">Honest, transparent pricing</button>
+          <button class="chip" aria-pressed="false">Professional and friendly team</button>
+          <button class="chip" aria-pressed="false">Clean, well-run shop</button>
+          <button class="chip" aria-pressed="false">Attention to detail</button>
+          <button class="chip" aria-pressed="false">Explained everything clearly</button>
+        </div>
+        <p class="section-label">Overall, the process was...</p>
+        <div class="chips" id="experience">
+          <button class="chip" aria-pressed="false">Smooth from start to finish</button>
+          <button class="chip" aria-pressed="false">Everything was explained clearly</button>
+          <button class="chip" aria-pressed="false">Any issues were resolved quickly</button>
+          <button class="chip" aria-pressed="false">The process was stress free</button>
+          <button class="chip" aria-pressed="false">We always knew what was happening</button>
+          <button class="chip" aria-pressed="false">Fast turnaround</button>
+        </div>
+      </div>
+      <div class="nav-row">
+        <button class="btn btn-back" data-back>← Back</button>
+        <button class="btn btn-primary" data-next>Next →</button>
+      </div>
+    </section>
+
+    <!-- Step 3: How vehicle feels + city -->
+    <section class="step" data-step="3">
+      <p class="step-eyebrow">Step 3 of 4</p>
+      <h2 class="step-h">How does your vehicle feel now?</h2>
+      <p class="step-sub">Select all that apply</p>
+      <div class="step-body">
+        <div class="chips" id="feelings">
+          <button class="chip" aria-pressed="false">Runs better than before</button>
+          <button class="chip" aria-pressed="false">Looks amazing</button>
+          <button class="chip" aria-pressed="false">Feels safer to drive</button>
+          <button class="chip" aria-pressed="false">Like new again</button>
+          <button class="chip" aria-pressed="false">More confident on the road</button>
+          <button class="chip" aria-pressed="false">Ready for anything</button>
+        </div>
+
+        <div class="row" style="margin-top: 22px;">
+          <div>
+            <p class="section-label" style="margin-top:0;">Your city <span class="req">*</span></p>
+            <input type="text" id="city" placeholder="Springfield or Eugene" autocomplete="address-level2" />
+          </div>
+          <div>
+            <p class="section-label" style="margin-top:0;">Neighborhood <span style="font-weight:400;color:var(--muted);">(optional)</span></p>
+            <input type="text" id="neighborhood" placeholder="e.g. Santa Clara" />
+          </div>
+        </div>
+        <p class="field-error" id="cityError">Please enter your city to continue.</p>
+      </div>
+      <div class="nav-row">
+        <button class="btn btn-back" data-back>← Back</button>
+        <button class="btn btn-primary" data-next>Next →</button>
+      </div>
+    </section>
+
+    <!-- Step 4: Favorites + recommend + note -->
+    <section class="step" data-step="4">
+      <p class="step-eyebrow">Step 4 of 4</p>
+      <h2 class="step-h">Last few details</h2>
+      <p class="step-sub">Almost done</p>
+      <div class="step-body">
+        <p class="section-label" style="margin-top:0;">Favorite part of the service? <span style="font-weight:400;color:var(--muted);">(up to 3)</span></p>
+        <div class="chips" id="favorites">
+          <button class="chip" aria-pressed="false">The finish / paint</button>
+          <button class="chip" aria-pressed="false">Ceramic coating result</button>
+          <button class="chip" aria-pressed="false">Interior detailing</button>
+          <button class="chip" aria-pressed="false">Collision repair quality</button>
+          <button class="chip" aria-pressed="false">How they communicated</button>
+          <button class="chip" aria-pressed="false">Turnaround time</button>
+          <button class="chip" aria-pressed="false">Fair pricing</button>
+          <button class="chip" aria-pressed="false">Overall care for the vehicle</button>
+        </div>
+        <input type="text" id="favoriteOther" placeholder="Other favorite part (optional)" style="margin-top: 10px;" />
+
+        <p class="section-label">Would you recommend us? <span class="req">*</span></p>
+        <select id="recommend">
+          <option value="">Choose one…</option>
+          <option>Yes, absolutely</option>
+          <option>Yes, I already have</option>
+          <option>Yes, I'd bring my car back</option>
+        </select>
+        <p class="field-error" id="recommendError">Please choose an option to continue.</p>
+
+        <p class="section-label">Anything else? <span style="font-weight:400;color:var(--muted);">(optional)</span></p>
+        <textarea id="note" placeholder="One or two sentences about your experience…"></textarea>
+      </div>
+      <div class="nav-row">
+        <button class="btn btn-back" data-back>← Back</button>
+        <button class="btn btn-primary" id="generate">Generate my review</button>
+      </div>
+      <p class="error-banner" id="error"></p>
+    </section>
+
+    <!-- Step 5: Loading -->
+    <section class="step" data-step="5">
+      <div class="spinner-wrap">
+        <div class="spinner"></div>
+        <p class="spinner-text">Writing your review…</p>
+      </div>
+    </section>
+
+    <!-- Step 6: Result -->
+    <section class="step" data-step="6">
+      <div class="result-head">
+        <span class="result-label">Your review</span>
+        <span style="display: inline-flex; gap: 8px;">
+          <button class="btn btn-ghost" id="rewrite">↻ Rewrite</button>
+          <button class="btn btn-ghost" id="copy">Copy</button>
+        </span>
+      </div>
+      <div class="stars">★★★★★</div>
+      <p id="reviewText"></p>
+      <a class="btn-google" id="googleLink" href="#" target="_blank" rel="noopener">Copy &amp; post on Google →</a>
+      <p id="copiedHint" style="display:none; text-align:center; font-size:13px; color:#1e7a3c; margin-top:10px;">✓ Review copied — in the page that opens, tap the review box, paste, choose your stars and post.</p>
+      <p class="back-link"><a id="editAnswers">← Edit my answers</a></p>
+    </section>
+
+  </div>
+</main>
+
+<footer>Blue Rose Auto · blueroseauto.com · (541) 641-8877 · Springfield &amp; Eugene, OR</footer>
+
+<script>
+  // Blue Rose Auto Care & Repair Services — verified Google Place ID
+  const GOOGLE_REVIEW_URL = "https://search.google.com/local/writereview?placeid=ChIJB85t-tMdwVQR4ikC7wC4-tk";
+  document.getElementById("googleLink").href = GOOGLE_REVIEW_URL;
+
+  // ---- Chip toggling ----
+  document.querySelectorAll(".chip").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      const on = chip.getAttribute("aria-pressed") === "true";
+      if (!on && chip.parentElement.id === "favorites") {
+        const count = chip.parentElement.querySelectorAll('[aria-pressed="true"]').length;
+        if (count >= 3) return;
+      }
+      chip.setAttribute("aria-pressed", on ? "false" : "true");
+    });
+  });
+  const picked = (id) =>
+    [...document.querySelectorAll("#" + id + ' .chip[aria-pressed="true"]')].map((c) => c.textContent.trim());
+
+  // ---- Wizard navigation ----
+  const steps = [...document.querySelectorAll(".step")]; // index = data-step value
+  const progressWrap = document.getElementById("progressWrap");
+  const progressFill = document.getElementById("progressFill");
+  const progressLabel = document.getElementById("progressLabel");
+  const TOTAL_QUESTION_STEPS = 4; // steps 1-4 count toward the visible progress bar
+
+  function goTo(stepNum) {
+    steps.forEach((s) => s.classList.toggle("active", Number(s.dataset.step) === stepNum));
+    if (stepNum >= 1 && stepNum <= TOTAL_QUESTION_STEPS) {
+      progressWrap.style.display = "block";
+      progressFill.style.width = (stepNum / TOTAL_QUESTION_STEPS) * 100 + "%";
+      progressLabel.textContent = "Step " + stepNum + " of " + TOTAL_QUESTION_STEPS;
+    } else if (stepNum === 0) {
+      progressWrap.style.display = "none";
+    } else {
+      progressWrap.style.display = "block";
+      progressFill.style.width = "100%";
+      progressLabel.textContent = "Done";
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  document.getElementById("startBtn").addEventListener("click", () => goTo(1));
+
+  document.querySelectorAll("[data-next]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const current = Number(btn.closest(".step").dataset.step);
+
+      if (current === 3) {
+        const city = document.getElementById("city").value.trim();
+        document.getElementById("cityError").style.display = city ? "none" : "block";
+        if (!city) return;
+      }
+
+      goTo(current + 1);
+    });
+  });
+
+  document.querySelectorAll("[data-back]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const current = Number(btn.closest(".step").dataset.step);
+      goTo(current - 1);
+    });
+  });
+
+  document.getElementById("editAnswers").addEventListener("click", () => goTo(1));
+
+  // ---- Generate review ----
+  const genBtn = document.getElementById("generate");
+  const errEl = document.getElementById("error");
+
+  async function generate() {
+    errEl.style.display = "none";
+    const city = document.getElementById("city").value.trim();
+    const recommend = document.getElementById("recommend").value;
+
+    if (!city) { goTo(3); document.getElementById("cityError").style.display = "block"; return; }
+    if (!recommend) {
+      document.getElementById("recommendError").style.display = "block";
+      return;
+    }
+    document.getElementById("recommendError").style.display = "none";
+
+    const payload = {
+      projects: picked("projects"),
+      stoodOut: picked("stoodOut"),
+      experience: picked("experience"),
+      feelings: picked("feelings"),
+      city,
+      neighborhood: document.getElementById("neighborhood").value.trim(),
+      favorites: picked("favorites"),
+      favoriteOther: document.getElementById("favoriteOther").value.trim(),
+      recommend,
+      note: document.getElementById("note").value.trim(),
+    };
+
+    goTo(5); // loading step
+
+    try {
+      const res = await fetch("/api/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Something went wrong.");
+
+      document.getElementById("reviewText").textContent = data.review;
+      goTo(6);
+    } catch (e) {
+      goTo(4);
+      errEl.textContent = e.message;
+      errEl.style.display = "block";
+    }
+  }
+
+  genBtn.addEventListener("click", generate);
+  document.getElementById("rewrite").addEventListener("click", () => {
+    goTo(5);
+    generate();
+  });
+
+  document.getElementById("copy").addEventListener("click", async () => {
+    await navigator.clipboard.writeText(document.getElementById("reviewText").textContent);
+    const btn = document.getElementById("copy");
+    btn.textContent = "Copied ✓";
+    setTimeout(() => (btn.textContent = "Copy"), 1600);
+  });
+
+  document.getElementById("googleLink").addEventListener("click", () => {
+    try {
+      navigator.clipboard.writeText(document.getElementById("reviewText").textContent);
+      document.getElementById("copiedHint").style.display = "block";
+    } catch (e) {
+      /* clipboard blocked — user can still use the Copy button */
+    }
+  });
+</script>
+</body>
+</html>

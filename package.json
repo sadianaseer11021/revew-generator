@@ -1,0 +1,6 @@
+{
+  "name": "blue-rose-auto-reviews",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Blue Rose Auto customer review generator - deploy on Vercel"
+}
